@@ -1,0 +1,24 @@
+### Java ###
+*.class
+*.log
+*.jar
+*.war
+*.ear
+/build/
+
+### macOS ###
+.DS_Store
+
+### IDE - Cursor / VS Code ###
+.vscode/
+.cursor/
+
+### Gradle ###
+.gradle/
+/build/
+!gradle-wrapper.jar
+
+### 환경 설정 파일 (보안 주의!) ###
+application-*.properties
+application-*.yml
+*.swp
