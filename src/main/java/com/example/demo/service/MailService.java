@@ -1,15 +1,21 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.ContactRequest;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
 @Service
 public class MailService {
 
     private final JavaMailSender mailSender;
+    private final SpringTemplateEngine templateEngine;
 
     @Value("${mail.from}")
     private String from;
@@ -17,33 +23,29 @@ public class MailService {
     @Value("${mail.to}")
     private String to;
 
-    public MailService(JavaMailSender mailSender) {
+    public MailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine) {
         this.mailSender = mailSender;
+        this.templateEngine = templateEngine;
     }
 
-    public void sendContactMail(ContactRequest request) {
-        String subject = "[홈페이지 문의] " + request.name() + " - " + request.type();
+    public void sendContactMail(ContactRequest request) throws MessagingException {
+        Context context = new Context();
+        context.setVariable("name", request.name());
+        context.setVariable("email", request.email());
+        context.setVariable("type", request.type());
+        context.setVariable("message", request.message());
 
-        String mailBody = String.format(
-                "새로운 홈페이지 문의가 도착했습니다.\n\n" +
-                "1. 문의자 성함: %s\n" +
-                "2. 문의자 회신 메일: %s\n" +
-                "3. 문의 유형: %s\n" +
-                "4. 상세 내용:\n%s\n\n" +
-                "--- 본 메일은 davidhealth_backend 시스템에서 자동 발송되었습니다 ---",
-                request.name(),
-                request.email(),
-                request.type(),
-                request.message()
-        );
+        String htmlBody = templateEngine.process("mail/contact", context);
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(to);
-        message.setReplyTo(request.email());
-        message.setSubject(subject);
-        message.setText(mailBody);
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+        helper.setFrom(from);
+        helper.setTo(to);
+        helper.setReplyTo(request.email());
+        helper.setSubject("[홈페이지 문의] " + request.name() + " - " + request.type());
+        helper.setText(htmlBody, true);
+        helper.addInline("logo", new ClassPathResource("static/images/logo.png"), "image/png");
 
-        mailSender.send(message);
+        mailSender.send(mimeMessage);
     }
 }
