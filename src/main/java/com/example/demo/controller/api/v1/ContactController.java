@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/contact")
+@RequestMapping("/api/v1/contact")
 public class ContactController {
 
     private final MailService mailService;
@@ -20,7 +20,7 @@ public class ContactController {
         this.mailService = mailService;
     }
 
-    @PostMapping
+    @PostMapping("/submit")
     public ResponseEntity<Map<String, String>> submitContact(@RequestBody ContactRequest request) {
         mailService.sendContactMail(request);
         return ResponseEntity.ok(Map.of("message", "문의가 정상적으로 접수되었습니다."));
