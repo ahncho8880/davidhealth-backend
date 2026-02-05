@@ -12,6 +12,7 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/api/v1/contact")
+@CrossOrigin(origins = "http://ec2-13-125-234-200.ap-northeast-2.compute.amazonaws.com:8080")
 public class ContactController {
 
     private final MailService mailService;
