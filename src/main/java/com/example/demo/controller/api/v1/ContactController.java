@@ -22,9 +22,14 @@ public class ContactController {
 
     @PostMapping("/submit")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> submitContact(@RequestBody ContactRequest request) throws MessagingException {
-        mailService.sendContactMail(request);
-        return ResponseEntity.ok(Map.of("message", "문의가 정상적으로 접수되었습니다."));
+    public ResponseEntity<Map<String, String>> submitContact(@RequestBody ContactRequest request) {
+        try {
+            mailService.sendContactMail(request);
+            return ResponseEntity.ok(Map.of("message", "문의가 정상적으로 접수되었습니다."));
+        } catch (MessagingException e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("message", "문의 접수 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요."));
+        }
     }
 
     @GetMapping("/preview")
