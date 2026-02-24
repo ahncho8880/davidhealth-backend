@@ -39,7 +39,11 @@ public class MailService {
 
         MimeMessage mimeMessage = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-        helper.setFrom(from, "데이비드 헬스팀");
+        try {
+            helper.setFrom(from, "데이비드 헬스팀");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
         helper.setTo(to);
         helper.setReplyTo(request.email());
         helper.setSubject("[홈페이지 문의] " + request.name() + " - " + request.type());
