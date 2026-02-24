@@ -20,6 +20,9 @@
 !gradle-wrapper.jar
 
 .env
+david_back_v1.tar
+david_front_v1.tar
+david_healthcare_all.tar
 
 ### 환경 설정 파일 ###
 application-*.properties

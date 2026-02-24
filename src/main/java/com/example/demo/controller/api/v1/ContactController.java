@@ -12,7 +12,7 @@ import java.util.Map;
 
 @Controller
 @RequestMapping("/api/v1/contact")
-@CrossOrigin(origins = "https://davidhealth-next.vercel.app")
+@CrossOrigin(origins = "https://www.davidhealth.kr")
 public class ContactController {
 
     private final MailService mailService;
